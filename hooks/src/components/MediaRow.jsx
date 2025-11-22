@@ -10,6 +10,7 @@ const MediaRow = ({ item }) => {
       </td>
       <td>{item.title}</td>
       <td>{item.description}</td>
+      <td>{item.username || 'Unknown'}</td> {/* NEW COLUMN */}
     </tr>
   );
 };

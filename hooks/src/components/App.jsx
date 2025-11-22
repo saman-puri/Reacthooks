@@ -7,9 +7,31 @@ function App() {
 
   const getMedia = async () => {
     try {
-      const json = await fetchData('test.json');
-      setMediaArray(json);
-      console.log('Media data fetched successfully:', json);
+      // Fetch media items from API (CHANGED: was test.json before)
+      const mediaItems = await fetchData(
+        import.meta.env.VITE_MEDIA_API + '/media'
+      );
+      
+      console.log('Media items fetched:', mediaItems);
+
+
+      const mediaWithUsers = await Promise.all(
+        mediaItems.map(async (item) => {
+          try {
+            const user = await fetchData(
+              import.meta.env.VITE_AUTH_API + '/users/' + item.user_id
+            );
+            // Combine media item with username
+            return { ...item, username: user.username };
+          } catch (error) {
+            console.error('Error fetching user:', error);
+            return { ...item, username: 'Unknown' };
+          }
+        })
+      );
+
+      console.log('Media with users:', mediaWithUsers);
+      setMediaArray(mediaWithUsers);
     } catch (error) {
       console.error('Error fetching media:', error);
     }
@@ -28,6 +50,7 @@ function App() {
             <th>Thumbnail</th>
             <th>Title</th>
             <th>Description</th>
+            <th>Owner</th>
           </tr>
         </thead>
         <tbody>
